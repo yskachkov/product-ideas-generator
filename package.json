@@ -1,0 +1,27 @@
+{
+  "name": "product-ideas-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SaaS platform for generating product ideas from Reddit insights",
+  "scripts": {
+    "dev": "pnpm --parallel --filter frontend --filter backend run dev",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend dev",
+    "build": "pnpm --filter shared build && pnpm --parallel --filter frontend --filter backend run build",
+    "build:frontend": "pnpm --filter frontend build",
+    "build:backend": "pnpm --filter backend build"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "keywords": [
+    "saas",
+    "product-ideas",
+    "reddit",
+    "ai",
+    "llm"
+  ],
+  "author": "",
+  "license": "MIT"
+}

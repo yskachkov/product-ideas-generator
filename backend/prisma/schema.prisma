@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String              @id @default(uuid())
+  email              String              @unique
+  supabaseId         String              @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  emailSubscriptions EmailSubscription[]
+
+  @@map("users")
+}
+
+model ProductIdea {
+  id            String   @id @default(uuid())
+  name          String
+  pitch         String
+  painPoint     String
+  targetAudience String?
+  source        String // subreddit name
+  sourceUrl     String? // link to Reddit post
+  score         Int      @default(0) // 0-100 scoring
+  category      String   @default("general") // devtools, health, education, etc.
+  isNew         Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([category])
+  @@index([createdAt(sort: Desc)])
+  @@index([score(sort: Desc)])
+  @@map("product_ideas")
+}
+
+model EmailSubscription {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categories      String[] @default([]) // Array of categories
+  active          Boolean  @default(true)
+  unsubscribeToken String  @unique @default(uuid())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+  @@index([active])
+  @@map("email_subscriptions")
+}
+
+model RedditPost {
+  id              String   @id @default(uuid())
+  redditId        String   @unique
+  subreddit       String
+  title           String
+  content         String   @db.Text
+  url             String?
+  author          String?
+  upvotes         Int      @default(0)
+  numComments     Int      @default(0)
+  engagement      Float    @default(0) // calculated engagement score
+  processed       Boolean  @default(false)
+  processedAt     DateTime?
+  createdAt       DateTime @default(now())
+
+  @@index([subreddit])
+  @@index([processed])
+  @@index([createdAt(sort: Desc)])
+  @@map("reddit_posts")
+}
